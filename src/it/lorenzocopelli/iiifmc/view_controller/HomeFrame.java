@@ -249,5 +249,10 @@ public final class HomeFrame extends JFrame {
 		}
 
 		generateButton.setEnabled(true);
+
+		Dialogs.showInformation("Manifest generati con successo.",
+			this);
+		progressBar.setValue(0);
+		progressLabel.setText("0/" + getDOCXFiles().length);
 	}
 }
