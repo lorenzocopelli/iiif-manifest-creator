@@ -120,8 +120,12 @@ public final class HomeFrame extends JFrame {
 	 * Costruisce la stringa completa del percorso URI base.
 	 */
 	private String getServerBaseURI() {
-		return protocolComboBox.getSelectedItem() + "://" +
+		String baseUri = protocolComboBox.getSelectedItem() + "://" +
 			domainTextField.getText() + radixTextField.getText();
+		if (!baseUri.endsWith("/")) {
+			baseUri += "/";
+		}
+		return baseUri;
 	}
 
 	/**
@@ -244,14 +248,13 @@ public final class HomeFrame extends JFrame {
 		try {
 			new FileProcessor(sheetsFolder, docxFiles, outputFolder,
 				progressBar, progressLabel, getServerBaseURI()).execute();
+			Dialogs.showInformation("Manifest generati con successo.",
+				this);
 		} catch (final Exception e) {
 			Dialogs.showError(e.getMessage(), this);
 		}
 
 		generateButton.setEnabled(true);
-
-		Dialogs.showInformation("Manifest generati con successo.",
-			this);
 		progressBar.setValue(0);
 		progressLabel.setText("0/" + getDOCXFiles().length);
 	}

@@ -89,7 +89,7 @@ public final class FileProcessor {
 				docxFiles[i]);
 			Triple<Integer, Integer, String> imageInfo = getImageInfo(image);
 			Map<String, Object> manifestData = new ManifestDataBuilder(metadata,
-				baseUri, imageInfo, image.getName()).getData();
+				baseUri, imageInfo).getData();
 
 			ObjectMapper objectMapper = new ObjectMapper();
 			objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
@@ -146,8 +146,11 @@ public final class FileProcessor {
 
 		XWPFTable table = document.getTables().get(0);
 		for (final XWPFTableRow row: table.getRows()) {
-			metadata.put(sanitize(row.getCell(0).getText()),
-				sanitize(row.getCell(1).getText()));
+			String key = sanitize(row.getCell(0).getText());
+			String value = sanitize(row.getCell(1).getText());
+			if (!value.isEmpty()) {
+				metadata.put(key, value);
+			}
 		}
 
 		return metadata;
@@ -163,7 +166,7 @@ public final class FileProcessor {
 							   final File sheet) throws Exception {
 		// Non possono mancare i dati fondamentali.
 		List<String> requestedMetadata = Arrays.asList("Titolo",
-			"Numero d'inventario");
+			"Numero d'inventario", "URL IIIF", "Crediti");
 		for (final String m : requestedMetadata) {
 			if (!metadata.containsKey(m) || metadata.get(m).isEmpty()) {
 				throw new Exception("Metadato \"" + m + "\" non trovato " +
