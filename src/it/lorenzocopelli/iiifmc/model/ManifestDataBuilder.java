@@ -28,7 +28,7 @@ public final class ManifestDataBuilder {
 		data.put("@context", "http://iiif.io/api/presentation/3/context.json");
 		data.put("id", baseUri + metadata.get("Numero d'inventario") + ".json");
 		data.put("type", "Manifest");
-		data.put("labels", Map.of("it", List.of(metadata.get("Titolo"))));
+		data.put("label", Map.of("it", List.of(metadata.get("Titolo"))));
 		data.put("summary", Map.of("it", List.of(metadata
 			.getOrDefault("Descrizione breve per VT", ""))));
 

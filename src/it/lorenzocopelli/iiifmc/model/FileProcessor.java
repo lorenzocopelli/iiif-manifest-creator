@@ -3,6 +3,7 @@ package it.lorenzocopelli.iiifmc.model;
 import com.fasterxml.jackson.core.util.DefaultIndenter;
 import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import it.lorenzocopelli.iiifmc.view_controller.utils.Dialogs;
 import org.apache.commons.lang3.tuple.Triple;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
@@ -107,6 +108,16 @@ public final class FileProcessor {
 			} catch (final IOException ignored) {
 				throw new Exception("Impossibile salvare il Manifest per la " +
 					"scheda \"" + docxFiles[i].getName() + "\".");
+			}
+
+			try {
+				ThumbnailCreator.generate(image, new File(
+					outputFolder.getPath() + "/thumbnail_" +
+						image.getName()));
+			} catch (final Exception ignored) {
+				Dialogs.showError("Impossibile generare la " +
+					"thumbnail per la scheda \"" + docxFiles[i].getName() +
+					"\".", null);
 			}
 
 			progressBar.setValue((i + 1) * increment);
