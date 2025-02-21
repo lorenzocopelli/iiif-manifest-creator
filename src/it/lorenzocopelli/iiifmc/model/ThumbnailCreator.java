@@ -50,8 +50,8 @@ public final class ThumbnailCreator {
 			dimension.appendChild(vertical);
 			metadata.mergeTree("javax_imageio_1.0", root);
 			// Salva l'immagine.
-			writer.write(metadata, new IIOImage(image, null, metadata),
-				writeParam);
+			writer.write(metadata, new IIOImage(image, null,
+					metadata), writeParam);
 			writer.dispose();
 		}
 	}

@@ -5,9 +5,7 @@ import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import it.lorenzocopelli.iiifmc.view_controller.utils.Dialogs;
 import org.apache.commons.lang3.tuple.Triple;
-import org.apache.poi.xwpf.usermodel.XWPFDocument;
-import org.apache.poi.xwpf.usermodel.XWPFTable;
-import org.apache.poi.xwpf.usermodel.XWPFTableRow;
+import org.apache.poi.xwpf.usermodel.*;
 import org.apache.tika.Tika;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -16,10 +14,10 @@ import javax.swing.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.List;
 import java.util.stream.Stream;
 
 /**
@@ -79,50 +77,74 @@ public final class FileProcessor {
 
 	/**
 	 * Avvia il processo di creazione dei Manifest.
-	 * @throws Exception L'eccezione generata in caso di errore.
 	 */
-	public void execute() throws Exception {
-		for (int i = 0; i < docxFiles.length; ++i) {
-			Map<String, String> metadata = getMetadataFromSheet(docxFiles[i]);
-			checkMetadata(metadata, docxFiles[i]);
+	public void executeAsync(Runnable onComplete) {
+		SwingWorker<Void, Integer> worker = new SwingWorker<>() {
+			@Override
+			protected Void doInBackground() throws Exception {
+				for (int i = 0; i < docxFiles.length; ++i) {
+					Map<String, String> metadata = getMetadataFromSheet(
+						docxFiles[i]);
+					checkMetadata(metadata, docxFiles[i]);
 
-			File image = findImageByName(metadata.get("Numero d'inventario"),
-				docxFiles[i]);
-			Triple<Integer, Integer, String> imageInfo = getImageInfo(image);
-			Map<String, Object> manifestData = new ManifestDataBuilder(metadata,
-				baseUri, imageInfo).getData();
+					File image = findImageByName(metadata
+							.get("Numero d'inventario"), docxFiles[i]);
+					Triple<Integer, Integer, String> imageInfo =
+						getImageInfo(image);
+					Map<String, Object> manifestData = new ManifestDataBuilder(
+						metadata, baseUri, imageInfo).getData();
 
-			ObjectMapper objectMapper = new ObjectMapper();
-			objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
-			DefaultPrettyPrinter.Indenter indenter = new DefaultIndenter(
-				"    ", DefaultIndenter.SYSTEM_LINEFEED_INSTANCE
-				.getEol());
-			DefaultPrettyPrinter printer = new DefaultPrettyPrinter();
-			printer.indentArraysWith(indenter);
-			printer.indentObjectsWith(indenter);
+					ObjectMapper objectMapper = new ObjectMapper();
+					objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+					DefaultPrettyPrinter.Indenter indenter =
+						new DefaultIndenter("    ",
+							DefaultIndenter.SYSTEM_LINEFEED_INSTANCE.getEol());
+					DefaultPrettyPrinter printer = new DefaultPrettyPrinter();
+					printer.indentArraysWith(indenter);
+					printer.indentObjectsWith(indenter);
 
-			try {
-				objectMapper.writer(printer).writeValue(new File(outputFolder,
-				metadata.get("Numero d'inventario") + ".json"),
-					manifestData);
-			} catch (final IOException ignored) {
-				throw new Exception("Impossibile salvare il Manifest per la " +
-					"scheda \"" + docxFiles[i].getName() + "\".");
+					try {
+						objectMapper.writer(printer).writeValue(
+							new File(outputFolder,
+								metadata.get("Numero d'inventario") +
+									".json"), manifestData);
+					} catch (final Exception ignored) {
+						Dialogs.showError("Impossibile salvare il " +
+							"Manifest per la scheda \"" + docxFiles[i].getName()
+							+ "\".", null);
+						throw new Exception("Impossibile salvare il Manifest" +
+							"per la scheda \"" + docxFiles[i].getName() +
+							"\".");
+					}
+
+					try {
+						ThumbnailCreator.generate(image, new File(
+							outputFolder.getPath() + "/thumbnail_" +
+								image.getName()));
+					} catch (final Exception ignored) {
+						Dialogs.showError("Impossibile generare la " +
+							"thumbnail per la scheda \"" +
+							docxFiles[i].getName() + "\".", null);
+					}
+					publish(i + 1);
+				}
+				return null;
 			}
 
-			try {
-				ThumbnailCreator.generate(image, new File(
-					outputFolder.getPath() + "/thumbnail_" +
-						image.getName()));
-			} catch (final Exception ignored) {
-				Dialogs.showError("Impossibile generare la " +
-					"thumbnail per la scheda \"" + docxFiles[i].getName() +
-					"\".", null);
+			@Override
+			protected void process(List<Integer> chunks) {
+				int i = chunks.get(chunks.size() - 1);
+				progressBar.setValue(i * increment);
+				progressLabel.setText(i + "/" + docxFiles.length);
 			}
 
-			progressBar.setValue((i + 1) * increment);
-			progressLabel.setText((i + 1) + "/" + docxFiles.length);
-		}
+			@Override
+			protected void done() {
+				onComplete.run();
+			}
+		};
+
+		worker.execute();
 	}
 
 	/**
@@ -138,6 +160,21 @@ public final class FileProcessor {
 	}
 
 	/**
+	 * Restituisce il testo nelle celle valore delle tabelle DOCX preservandone
+	 * la formattazione con i ritorni a capo.
+	 * @param cell La cella da cui recuperare il testo.
+	 * @return Il testo della cella.
+	 */
+	private String getCellText(final XWPFTableCell cell) {
+		return cell.getParagraphs().stream()
+			.map(XWPFParagraph::getText)
+			.map(String::trim)
+			.filter(text -> !text.isEmpty())
+			.reduce((p1, p2) -> p1 + "\n" + p2)
+			.orElse("");
+	}
+
+	/**
 	 * Crea un dizionario contenente i metadati di una scheda DOCX.
 	 * @param sheet Il file della scheda DOCX da cui estrarre i dati.
 	 * @return Il dizionario dei metadati.
@@ -149,8 +186,10 @@ public final class FileProcessor {
 		XWPFDocument document = new XWPFDocument(fis);
 
 		if (document.getTables().size() != 1) {
-			throw new Exception("Trovate più tabelle per la scheda \"" +
-				sheet.getName() + "\".");
+			Dialogs.showError("Numero di tabelle non valido per la " +
+				"scheda \"" + sheet.getName() + "\".", null);
+			throw new Exception("Numero di tabelle non valido per la scheda " +
+				"\"" + sheet.getName() + "\".");
 		}
 
 		Map<String, String> metadata = new LinkedHashMap<>();
@@ -158,7 +197,7 @@ public final class FileProcessor {
 		XWPFTable table = document.getTables().get(0);
 		for (final XWPFTableRow row: table.getRows()) {
 			String key = sanitize(row.getCell(0).getText());
-			String value = sanitize(row.getCell(1).getText());
+			String value = sanitize(getCellText(row.getCell(1)));
 			if (!value.isEmpty()) {
 				metadata.put(key, value);
 			}
@@ -180,6 +219,9 @@ public final class FileProcessor {
 			"Numero d'inventario", "URL IIIF", "Crediti");
 		for (final String m : requestedMetadata) {
 			if (!metadata.containsKey(m) || metadata.get(m).isEmpty()) {
+				Dialogs.showError("Metadato \"" + m + "\" non " +
+					"trovato nella scheda \"" + sheet.getName() + "\".",
+					null);
 				throw new Exception("Metadato \"" + m + "\" non trovato " +
 					"nella scheda \"" + sheet.getName() + "\".");
 			}
@@ -202,6 +244,9 @@ public final class FileProcessor {
 				.toList();
 
 			if (files.isEmpty()) {
+				Dialogs.showError("Immagine \"" + name + "\" non " +
+					"trovata per la scheda \"" + sheet.getName() + "\"",
+					null);
 				throw new Exception("Immagine \"" + name + "\" non trovata " +
 					"per la scheda \"" + sheet.getName() + "\"");
 			}
@@ -231,6 +276,8 @@ public final class FileProcessor {
 				public String getRight() { return mimeType; }
 			};
 		} catch (final Exception ignored) {
+			Dialogs.showError("Impossibile ottenere i dettagli per " +
+				"l'immagine \"" + image.getName() + "\".", null);
 			throw new Exception("Impossibile ottenere i dettagli per " +
 				"l'immagine \"" + image.getName() + "\".");
 		}

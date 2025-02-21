@@ -75,7 +75,7 @@
               </grid>
             </constraints>
             <properties>
-              <text value="/wp-content/uploads/" noi18n="true"/>
+              <text value="/wp-content/uploads/manifest/" noi18n="true"/>
             </properties>
           </component>
           <grid id="a62b2" layout-manager="GridLayoutManager" row-count="1" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
@@ -92,7 +92,7 @@
                 </constraints>
                 <properties>
                   <enabled value="false"/>
-                  <text value="URI base: https://www.visionaria-archivio.it/wp-content/uploads/" noi18n="true"/>
+                  <text value="URI base: https://www.visionaria-archivio.it/wp-content/uploads/manifest/" noi18n="true"/>
                 </properties>
               </component>
               <hspacer id="e5911">

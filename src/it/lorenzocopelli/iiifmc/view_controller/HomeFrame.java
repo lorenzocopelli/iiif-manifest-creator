@@ -245,17 +245,13 @@ public final class HomeFrame extends JFrame {
 		File outputFolder = fileChooser.getSelectedFile();
 		File[] docxFiles = getDOCXFiles();
 
-		try {
-			new FileProcessor(sheetsFolder, docxFiles, outputFolder,
-				progressBar, progressLabel, getServerBaseURI()).execute();
-			Dialogs.showInformation("Manifest generati con successo.",
-				this);
-		} catch (final Exception e) {
-			Dialogs.showError(e.getMessage(), this);
-		}
-
-		generateButton.setEnabled(true);
-		progressBar.setValue(0);
-		progressLabel.setText("0/" + getDOCXFiles().length);
+		new FileProcessor(sheetsFolder, docxFiles, outputFolder, progressBar,
+			progressLabel, getServerBaseURI()).executeAsync(() -> {
+				Dialogs.showInformation("Manifest generati con " +
+						"successo.",this);
+				generateButton.setEnabled(true);
+				progressBar.setValue(0);
+				progressLabel.setText("0/" + getDOCXFiles().length);
+			});
 	}
 }
