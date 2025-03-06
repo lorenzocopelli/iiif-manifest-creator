@@ -30,11 +30,13 @@ public final class ThumbnailCreator {
 			// Crea i metadati per i DPI.
 			IIOMetadata metadata = writer.getDefaultImageMetadata(
 				new ImageTypeSpecifier(image), writeParam);
-			// Definisce i DPI (200) in pixel per millimetro.
-			double dotsPerMm = 200 / 25.4;
+			// Definisce i DPI (72) in pixel per millimetro.
+			double dotsPerMm = 72 / 25.4;
 			// Crea i nodi dei metadati.
-			IIOMetadataNode root = new IIOMetadataNode("javax_imageio_1.0");
-			IIOMetadataNode dimension = new IIOMetadataNode("Dimension");
+			IIOMetadataNode root = new IIOMetadataNode(
+				"javax_imageio_1.0");
+			IIOMetadataNode dimension = new IIOMetadataNode(
+				"Dimension");
 			root.appendChild(dimension);
 			// Imposta la risoluzione orizzontale.
 			IIOMetadataNode horizontal = new IIOMetadataNode(
