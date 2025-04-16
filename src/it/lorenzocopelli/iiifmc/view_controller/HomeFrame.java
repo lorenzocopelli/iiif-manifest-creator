@@ -1,6 +1,6 @@
 package it.lorenzocopelli.iiifmc.view_controller;
 
-import it.lorenzocopelli.iiifmc.model.FileProcessor;
+import it.lorenzocopelli.iiifmc.model.AuthorProcessor;
 import it.lorenzocopelli.iiifmc.view_controller.menu.CustomMenuBar;
 import it.lorenzocopelli.iiifmc.view_controller.menu.CustomMenuItem;
 import it.lorenzocopelli.iiifmc.view_controller.utils.Dialogs;
@@ -9,10 +9,11 @@ import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.io.File;
-import java.io.FilenameFilter;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
+import java.util.Objects;
 
 /**
  * Finestra principale.
@@ -29,7 +30,7 @@ public final class HomeFrame extends JFrame {
 	private JProgressBar progressBar;
 	private JLabel progressLabel;
 
-	private File sheetsFolder;
+	private File authorFolder;
 
 	/**
 	 * Costruttore.
@@ -151,32 +152,36 @@ public final class HomeFrame extends JFrame {
 	}
 
 	/**
-	 * Restituisce i file relativi alle schede DOCX nella cartella selezionata.
+	 * Imposta la visualizzazione grafica iniziale del processo di elaborazione.
 	 */
-	private File[] getDOCXFiles() {
-		FilenameFilter filter = (dir, name) -> name.toLowerCase()
-			.endsWith(".docx");
-		return sheetsFolder.listFiles(filter);
+	private void setInitialProgress()
+	{
+		progressBar.setValue(0);
+		progressLabel.setText("0/" + Arrays.stream(Objects.requireNonNull(
+			authorFolder.listFiles())).filter(File::isDirectory).count());
 	}
 
 	/**
-	 * Permette all'utente di selezionare la cartella delle schede.
+	 * Permette all'utente di selezionare la cartella dell'autore contenente le
+	 * relative opere suddivise in gruppi.
 	 */
 	private void selectFolderAction() {
 		JFileChooser fileChooser = new JFileChooser();
-		fileChooser.setDialogTitle("Scegli la cartella delle schede DOCX");
+		fileChooser.setDialogTitle("Scegli la cartella dell'autore'");
 		fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 
 		int result = fileChooser.showOpenDialog(this);
 		if (result != JFileChooser.APPROVE_OPTION) { return; }
 
-		sheetsFolder = fileChooser.getSelectedFile();
+		authorFolder = fileChooser.getSelectedFile();
 		setLabelWithLimit(selectedFolderLabel,
-			sheetsFolder.getAbsolutePath(), 47);
+			authorFolder.getAbsolutePath(), 43);
 		selectedFolderLabel.setVisible(true);
-		progressBar.setValue(0);
-		progressLabel.setText("0/" + getDOCXFiles().length);
+		setInitialProgress();
 		generateButton.setEnabled(true);
+
+		System.out.println("Selezionata cartella autore: " +
+			authorFolder.getAbsolutePath());
 	}
 
 	/**
@@ -185,27 +190,6 @@ public final class HomeFrame extends JFrame {
 	 */
 	private void exitAction() {
 		System.exit(0);
-	}
-
-	/**
-	 * Salva il file del template nella directory passata come parametro.
-	 * @param destination Il file di destinazione.
-	 */
-	private void saveFile(final File destination) {
-		try (InputStream inputStream = getClass()
-			.getResourceAsStream("/Template.docx")) {
-			if (inputStream == null) {
-				throw new Exception();
-			}
-
-			Files.copy(inputStream, destination.toPath(),
-				StandardCopyOption.REPLACE_EXISTING);
-			System.out.println("File salvato correttamente in: " +
-				destination.getAbsolutePath());
-		} catch (final Exception e) {
-			Dialogs.showError("Errore durante il salvataggio del " +
-				"template.", this);
-		}
 	}
 
 	/**
@@ -219,10 +203,28 @@ public final class HomeFrame extends JFrame {
 
 		int result = fileChooser.showSaveDialog(this);
 		if (result == JFileChooser.APPROVE_OPTION) {
+			System.out.println("Avvio salvataggio template...");
 			File destination = fileChooser.getSelectedFile();
-			saveFile(destination);
+			try (InputStream inputStream = getClass()
+				.getResourceAsStream("/Template.docx")) {
+				if (inputStream == null) {
+					// Eccezione generica, non serve un messaggio.
+					throw new Exception();
+				}
+				Files.copy(inputStream, destination.toPath(),
+					StandardCopyOption.REPLACE_EXISTING);
+			} catch (final Exception e) {
+				Dialogs.showError("Errore durante il salvataggio del " +
+					"template.", this);
+				System.out.println("Errore durante il salvataggio del " +
+					"template");
+				return;
+			}
+
 			Dialogs.showInformation("Template salvato correttamente.",
 				this);
+			System.out.println("Template salvato: " +
+				destination.getAbsolutePath());
 		}
 	}
 
@@ -233,7 +235,7 @@ public final class HomeFrame extends JFrame {
 		generateButton.setEnabled(false);
 
 		JFileChooser fileChooser = new JFileChooser();
-		fileChooser.setDialogTitle("Scegli la cartella di salvataggio");
+		fileChooser.setDialogTitle("Scegli la cartella di destinazione");
 		fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 
 		int result = fileChooser.showOpenDialog(this);
@@ -243,15 +245,30 @@ public final class HomeFrame extends JFrame {
 		}
 
 		File outputFolder = fileChooser.getSelectedFile();
-		File[] docxFiles = getDOCXFiles();
+		System.out.println("Selezionata cartella di output: " +
+			outputFolder.getAbsolutePath());
+		System.out.println("Creando cartella di output per l'autore...");
+		// Crea la cartella relativa all'autore selezionato.
+		if (!(new File(outputFolder, authorFolder.getName()).mkdir())) {
+			Dialogs.showError("Impossibile creare la cartella di " +
+				"output per l'autore selezionato.\nControllare che la " +
+				"cartella non sia già esistente.", this);
+			System.out.println("Impossibile creare la cartella di output " +
+				"per l'autore selezionato");
+			return;
+		}
+		System.out.println("Creata cartella di output per l'autore: " +
+			outputFolder + "/" + authorFolder.getName());
 
-		new FileProcessor(sheetsFolder, docxFiles, outputFolder, progressBar,
+		System.out.println("Avvio elaborazione metadati...");
+		// Avvia l'elaborazione delle sottocartelle relative all'autore.
+		new AuthorProcessor(authorFolder, outputFolder, progressBar,
 			progressLabel, getServerBaseURI()).executeAsync(() -> {
-				Dialogs.showInformation("Manifest generati con " +
-						"successo.",this);
+				Dialogs.showInformation("Elaborazione terminata.",
+					this);
+				setInitialProgress();
 				generateButton.setEnabled(true);
-				progressBar.setValue(0);
-				progressLabel.setText("0/" + getDOCXFiles().length);
-			});
+				System.out.println("Elaborazione metadati terminata");
+		});
 	}
 }
