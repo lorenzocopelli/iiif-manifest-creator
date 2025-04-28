@@ -78,9 +78,9 @@ public final class AuthorProcessor {
 			name.toLowerCase().endsWith(".docx"));
 		if (docxFiles == null || docxFiles.length != 1) {
 			System.out.println("Impossibile prelevare il file DOCX per la " +
-				"serie");
+				"serie \"" + authorFolder + "/" + folder.getName() + "\".");
 			throw new Exception("Impossibile prelevare il file DOCX per la " +
-				"serie \"" + authorFolder + "/" + folder.getName() + "\"");
+				"serie \"" + authorFolder + "/" + folder.getName() + "\".");
 		}
 		return docxFiles[0];
 	}
@@ -97,39 +97,37 @@ public final class AuthorProcessor {
 				if (folders == null) { return null; }
 				for (int i = 0; i < folders.length; ++i) {
 					System.out.println("Elaborando cartella serie: " +
-						folders[i].getAbsolutePath());
+						folders[i].getAbsolutePath() + ".");
 
 					try {
 						System.out.println("Creando cartella di output per " +
-							"la serie");
+							"la serie.");
 						// Crea la cartella di output per la serie.
 						if (!(new File(outputFolder + "/" + authorFolder
 							.getName(), folders[i].getName()).mkdir())) {
-							Dialogs.showError("Impossibile creare " +
-								"la cartella di output per la serie " +
+							throw new Exception("Impossibile creare la " +
+								"cartella di output per la serie \"" +
 								authorFolder.getName() + "/" +
-								folders[i].getName() + ".\nControllare che " +
-								"la cartella non sia già esistente.",
-								null);
-							return null;
+								folders[i].getName() + "\".\nControllare che " +
+								"la cartella non sia già esistente.");
 						}
 						System.out.println("Creata cartella di output per " +
 							"la serie: " + outputFolder.getAbsolutePath() +
 							"/" + authorFolder.getName() + "/" +
-							folders[i].getName());
+							folders[i].getName() + ".");
 
 						// Preleva la scheda associata alla serie.
 						System.out.println("Prelevando scheda DOCX...");
 						File docxFile = getDOCXFile(folders[i]);
 						System.out.println("Prelevata scheda DOCX: " +
-							docxFile.getName());
+							docxFile.getName() + ".");
 
 						System.out.println("Avvio estrazione metadati...");
 						// Preleva i metadati dalla scheda e li verifica.
 						Map<String, String> rawMetadata =
 							getMetadataFromSheet(docxFile);
 						checkMetadata(rawMetadata, docxFile);
-						System.out.println("Metadati estratti e verificati");
+						System.out.println("Metadati estratti e verificati.");
 
 						// Estrae i dati delle immagini nella cartella.
 						System.out.println("Estrazione dati immagini...");
@@ -155,14 +153,14 @@ public final class AuthorProcessor {
 									throw new RuntimeException(e);
 								}
 							});
-						System.out.println("Dati immagini estratti");
+						System.out.println("Dati immagini estratti.");
 
 						// Costruisce i dati per il Manifest.
 						System.out.println("Preparazione dati Manifest...");
 						Pair<Map<String, Object>, String> manifestData =
 							new ManifestDataBuilder(docxFile.getName(),
 								rawMetadata, baseUri, imageInfos).getData();
-						System.out.println("Dati Manifest preparati");
+						System.out.println("Dati Manifest preparati.");
 
 						ObjectMapper objectMapper = new ObjectMapper();
 						objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
@@ -182,8 +180,6 @@ public final class AuthorProcessor {
 								manifestData.getRight() + ".json"),
 								manifestData.getLeft());
 						} catch (final Exception ignored) {
-							System.out.println("Impossibile salvare il " +
-								"Manifest per la scheda");
 							throw new Exception("Impossibile salvare il " +
 								"Manifest per la scheda \"" +
 								docxFile.getName() + "\".");
@@ -195,13 +191,19 @@ public final class AuthorProcessor {
 						// d'inventario.
 						File image = findImageByName(manifestData
 							.getRight() + "_1", folders[i]);
-						ThumbnailCreator.generate(image, new File(
+						// Genera la thumbnail.
+						BufferedImage thumbnail = ImageServices
+							.generateThumbnail(image, "/thumbnail_" +
+								manifestData.getRight() + ".jpg");
+						// Salva la thumbnail.
+						ImageServices.saveJPEG72DPI(thumbnail, new File(
 							outputFolder + "/" +
 								authorFolder.getName() + "/" +
 								folders[i].getName() + "/thumbnail_" +
 								manifestData.getRight() + ".jpg"));
-						System.out.println("Thumbnail generata");
+						System.out.println("Thumbnail generata.");
 					} catch (final Exception e) {
+						System.out.println(e.getMessage());
 						Dialogs.showError(e.getMessage(), null);
 						return null;
 					}
@@ -209,7 +211,7 @@ public final class AuthorProcessor {
 					publish(i + 1);
 
 					System.out.println("Termine elaborazione cartella serie: " +
-						folders[i].getAbsolutePath());
+						folders[i].getAbsolutePath() + ".");
 				}
 
 				return null;
@@ -272,7 +274,6 @@ public final class AuthorProcessor {
 		XWPFDocument document = new XWPFDocument(fis);
 
 		if (document.getTables().size() != 1) {
-			System.out.println("Numero di tabelle non valido per la scheda");
 			throw new Exception("Numero di tabelle non valido per la scheda " +
 				"\"" + sheet.getName() + "\".");
 		}
@@ -315,7 +316,6 @@ public final class AuthorProcessor {
 			"Numero d'inventario", "Crediti", "URL IIIF");
 		for (final String m : requestedMetadata) {
 			if (!metadata.containsKey(m) || metadata.get(m).isEmpty()) {
-				System.out.println("Metadato \"" + m + "\" non trovato");
 				throw new Exception("Metadato \"" + m + "\" non trovato " +
 					"nella scheda \"" + sheet.getName() + "\".");
 			}
@@ -339,8 +339,6 @@ public final class AuthorProcessor {
 					.startsWith(name.toLowerCase())).toList();
 
 			if (files.isEmpty()) {
-				System.out.println("Immagine non trovata per il nome \"" +
-					name+ "\"");
 				throw new Exception("Immagine non trovata per il nome \"" +
 					name + "\".");
 			}
@@ -370,8 +368,6 @@ public final class AuthorProcessor {
 				public String getRight() { return mimeType; }
 			};
 		} catch (final Exception ignored) {
-			System.out.println("Impossibile ottenere i dettagli per " +
-				"l'immagine \"" + image.getName() + "\"");
 			throw new Exception("Impossibile ottenere i dettagli per " +
 				"l'immagine \"" + image.getName() + "\".");
 		}

@@ -53,22 +53,32 @@ public final class ManifestDataBuilder {
 		System.out.println(Arrays.toString(numeriInventario));
 		System.out.println(Arrays.toString(descrizioniBrevi));
 		System.out.println(Arrays.toString(urlsIIIF));
-		System.out.println("Estratti dati da campi mutevoli");
+		System.out.println("Estratti dati da campi mutevoli.");
 
-		// Verifica che i cammi mutevoli contengano lo stesso numero di dati.
+		// Verifica che i campi mutevoli contengano lo stesso numero di dati.
+		// 'URL IIIF' è escluso perché il numero di elementi deve essere uguale
+		// al numero di immagini nella cartella della serie.
 		if (Stream.of(titoli, date, materiali, dimensioni, iscrizioniTimbri,
-			numeriInventario, descrizioniBrevi, urlsIIIF)
+			numeriInventario, descrizioniBrevi)
 			// Controlla solo gli array non vuoti.
 			.filter(arr -> arr.length > 0)
 			.mapToInt(arr -> arr.length).distinct().count() > 1) {
-			System.out.println("Campi mutevoli non uniformi");
-			throw new Exception("I campi mutevoli per la scheda " +
-				docxFileName + " non sono uniformi.");
+			throw new Exception("I campi mutevoli per la scheda \"" +
+				docxFileName + "\" non sono uniformi.");
+		}
+
+		// Controlla che il numero di URL IIIF coincida con il numero di
+		// immagini nella cartella della serie.
+		if (urlsIIIF.length != imageInfos.size()) {
+			throw new Exception("Il numero di URL IIIF non coincide con il " +
+				"numero di immagini della serie\nassociata alla scheda \"" +
+				docxFileName + "\".");
 		}
 
 		// Estrae il numero di elementi della serie.
 		int numItems = titoli.length;
-		System.out.println("Numero di dati per campo mutevole: " + numItems);
+		System.out.println("Numero di dati per campo mutevole: " + numItems +
+			".");
 
 		// Estrae numero d'inventario identificativo. Sarà anche quello
 		// utilizzato per generare la miniatura.
@@ -92,14 +102,12 @@ public final class ManifestDataBuilder {
 			}
 		}
 		if (iNID.isEmpty()) {
-			System.out.println("Nessun numero d'inventario marcato come " +
-				"identificativo");
 			throw new Exception("Nessun numero d'inventario marcato come " +
-				"identificativo per la scheda " + docxFileName + ".");
+				"identificativo per la scheda \"" + docxFileName + "\".");
 		}
 		manifestName = iNID;
 		System.out.println("Estratto numero inventario identificativo: " +
-			iNID);
+			iNID + ".");
 
 		data = new LinkedHashMap<>();
 		// Metadati globali.
@@ -215,7 +223,7 @@ public final class ManifestDataBuilder {
 
 				// Corpo annotazione.
 				Map<String, Object> annotationBody = new LinkedHashMap<>();
-				String iiifUrl = urlsIIIF[i];
+				String iiifUrl = urlsIIIF[canvasID - 1];
 				// Aggiunge un eventuale slash finale all'URL IIIF.
 				if (!iiifUrl.endsWith("/")) {
 					iiifUrl += "/";

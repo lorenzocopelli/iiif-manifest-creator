@@ -181,7 +181,7 @@ public final class HomeFrame extends JFrame {
 		generateButton.setEnabled(true);
 
 		System.out.println("Selezionata cartella autore: " +
-			authorFolder.getAbsolutePath());
+			authorFolder.getAbsolutePath() + ".");
 	}
 
 	/**
@@ -217,14 +217,14 @@ public final class HomeFrame extends JFrame {
 				Dialogs.showError("Errore durante il salvataggio del " +
 					"template.", this);
 				System.out.println("Errore durante il salvataggio del " +
-					"template");
+					"template.");
 				return;
 			}
 
 			Dialogs.showInformation("Template salvato correttamente.",
 				this);
 			System.out.println("Template salvato: " +
-				destination.getAbsolutePath());
+				destination.getAbsolutePath() + ".");
 		}
 	}
 
@@ -254,11 +254,12 @@ public final class HomeFrame extends JFrame {
 				"output per l'autore selezionato.\nControllare che la " +
 				"cartella non sia già esistente.", this);
 			System.out.println("Impossibile creare la cartella di output " +
-				"per l'autore selezionato");
+				"per l'autore selezionato.\nControllare che la cartella non " +
+				"sia già esistente.");
 			return;
 		}
 		System.out.println("Creata cartella di output per l'autore: " +
-			outputFolder + "/" + authorFolder.getName());
+			outputFolder + "/" + authorFolder.getName() + ".");
 
 		System.out.println("Avvio elaborazione metadati...");
 		// Avvia l'elaborazione delle sottocartelle relative all'autore.
@@ -268,7 +269,7 @@ public final class HomeFrame extends JFrame {
 					this);
 				setInitialProgress();
 				generateButton.setEnabled(true);
-				System.out.println("Elaborazione metadati terminata");
+				System.out.println("Elaborazione metadati terminata.");
 		});
 	}
 }

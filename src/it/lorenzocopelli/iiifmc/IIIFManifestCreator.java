@@ -15,16 +15,7 @@ public class IIIFManifestCreator {
 	public static void main(final String[] args) {
 		// Imposta la località per la lingua.
 		Locale.setDefault(Locale.ITALY);
-		// Personalizza la lingua dei componenti dei JFileChooser.
-		setJFileChooserLocale();
 		// Crea e mostra la finestra principale.
 		new HomeFrame();
-	}
-
-	/**
-	 * Personalizza la lingua dei componenti dei JFileChooser.
-	 */
-	private static void setJFileChooserLocale() {
-
 	}
 }
