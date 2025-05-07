@@ -167,7 +167,7 @@ public final class HomeFrame extends JFrame {
 	 */
 	private void selectFolderAction() {
 		JFileChooser fileChooser = new JFileChooser();
-		fileChooser.setDialogTitle("Scegli la cartella dell'autore'");
+		fileChooser.setDialogTitle("Scegli la cartella dell'autore");
 		fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 
 		int result = fileChooser.showOpenDialog(this);
