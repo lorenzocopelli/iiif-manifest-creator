@@ -242,6 +242,7 @@ public final class AuthorProcessor {
 	 */
 	private String sanitize(final String text) {
 		return text
+			.trim()
 			.replace("’", "'")
 			.replace("“", "\"")
 			.replace("”", "\"");
@@ -311,11 +312,23 @@ public final class AuthorProcessor {
 	 */
 	private void checkMetadata(final Map<String, String> metadata,
 							   final File sheet) throws Exception {
-		// Non possono mancare i dati fondamentali.
+		// Non possono mancare le chiavi fondamentali.
 		List<String> requestedMetadata = Arrays.asList("Serie", "Titolo",
-			"Numero d'inventario", "Crediti", "URL IIIF");
+			"Data", "Materiale", "Dimensioni", "Iscrizioni e timbri",
+			"Numero d'inventario", "Descrizione", "Crediti", "URL IIIF");
 		for (final String m : requestedMetadata) {
-			if (!metadata.containsKey(m) || metadata.get(m).isEmpty()) {
+			if (!metadata.containsKey(m)) {
+				throw new Exception("Chiave metadato \"" + m + "\" non " +
+					"trovata nella scheda \"" + sheet.getName() + "\".");
+			}
+		}
+
+		// Non possono mancare i dati fondamentali.
+		requestedMetadata = Arrays.asList("Serie", "Titolo",
+			"Data", "Materiale", "Dimensioni", "Numero d'inventario",
+			"Descrizione", "Crediti", "URL IIIF");
+		for (final String m : requestedMetadata) {
+			if (metadata.get(m).isEmpty()) {
 				throw new Exception("Metadato \"" + m + "\" non trovato " +
 					"nella scheda \"" + sheet.getName() + "\".");
 			}

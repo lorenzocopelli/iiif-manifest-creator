@@ -33,18 +33,22 @@ public final class ManifestDataBuilder {
 							   final Map<String, Triple<Integer, Integer,
 								   String>> imageInfos) throws Exception {
 		// Crea gli array relativi ai campi multipli.
-		System.out.println("Estrazione dati da campi mutevoli...");
-		String[] titoli = metadata.get("Titolo").split("\\R");
-		String[] date = metadata.get("Data").split("\\R");
-		String[] materiali = metadata.get("Materiale").split("\\R");
-		String[] dimensioni = metadata.get("Dimensioni").split("\\R");
-		String[] iscrizioniTimbri = metadata.get("Iscrizioni e timbri")
-			.split("\\R");
-		String[] numeriInventario = metadata.get("Numero d'inventario")
-			.split("\\R");
-		String[] descrizioniBrevi = metadata.get("Descrizione breve per VT")
-			.split("\\R");
-		String[] urlsIIIF = metadata.get("URL IIIF").split("\\R");
+		System.out.println("Estrazione metadati da campi mutevoli...");
+		String[] titoli = sanitizeArray(metadata.get("Titolo")
+			.split("\\R"));
+		String[] date = sanitizeArray(metadata.get("Data").split("\\R"));
+		String[] materiali = sanitizeArray(metadata.get("Materiale")
+			.split("\\R"));
+		String[] dimensioni = sanitizeArray(metadata.get("Dimensioni")
+			.split("\\R"));
+		String[] iscrizioniTimbri = sanitizeArray(metadata
+			.get("Iscrizioni e timbri").split("\\R"));
+		String[] numeriInventario = sanitizeArray(metadata
+			.get("Numero d'inventario").split("\\R"));
+		String[] descrizioniBrevi = sanitizeArray(metadata.get("Descrizione")
+			.split("\\R"));
+		String[] urlsIIIF = sanitizeArray(metadata.get("URL IIIF")
+			.split("\\R"));
 		System.out.println(Arrays.toString(titoli));
 		System.out.println(Arrays.toString(date));
 		System.out.println(Arrays.toString(materiali));
@@ -272,6 +276,16 @@ public final class ManifestDataBuilder {
 		}
 
 		data.put("items", items);
+	}
+
+	/**
+	 * Rimuove le stringhe vuote da un array di stringhe.
+	 * @param array L'array di input.
+	 * @return L'array pulito.
+	 */
+	private String[] sanitizeArray(final String[] array) {
+		return Arrays.stream(array).filter(s -> !s.isEmpty())
+			.toArray(String[]::new);
 	}
 
 	/**
