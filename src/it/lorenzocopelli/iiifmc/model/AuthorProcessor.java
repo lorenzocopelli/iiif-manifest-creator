@@ -326,7 +326,7 @@ public final class AuthorProcessor {
 		// Non possono mancare i dati fondamentali.
 		requestedMetadata = Arrays.asList("Serie", "Titolo",
 			"Data", "Materiale", "Dimensioni", "Numero d'inventario",
-			"Descrizione", "Crediti", "URL IIIF");
+			"Crediti", "URL IIIF");
 		for (final String m : requestedMetadata) {
 			if (metadata.get(m).isEmpty()) {
 				throw new Exception("Metadato \"" + m + "\" non trovato " +

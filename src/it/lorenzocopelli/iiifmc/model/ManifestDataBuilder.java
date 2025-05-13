@@ -279,11 +279,13 @@ public final class ManifestDataBuilder {
 	}
 
 	/**
-	 * Rimuove le stringhe vuote da un array di stringhe.
+	 * Rimuove le stringhe vuote da un array di stringhe, se tutte sono vuote.
 	 * @param array L'array di input.
 	 * @return L'array pulito.
 	 */
 	private String[] sanitizeArray(final String[] array) {
+		boolean allEmpty = Arrays.stream(array).allMatch(String::isEmpty);
+		if (!allEmpty) { return array; }
 		return Arrays.stream(array).filter(s -> !s.isEmpty())
 			.toArray(String[]::new);
 	}
