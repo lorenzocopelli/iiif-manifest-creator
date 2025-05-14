@@ -135,7 +135,7 @@ public final class ManifestDataBuilder {
 				entry.getKey().equals("Dimensioni") ||
 				entry.getKey().equals("Iscrizioni e timbri") ||
 				entry.getKey().equals("Numero d'inventario") ||
-				entry.getKey().equals("Descrizione breve per VT") ||
+				entry.getKey().equals("Descrizione") ||
 				entry.getKey().equals("Crediti") ||
 				entry.getKey().equals("Diritti") ||
 				entry.getKey().equals("URL IIIF")) {
