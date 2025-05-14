@@ -49,6 +49,10 @@ public final class AuthorProcessor {
 	 * L'URI base del server.
 	 */
 	private final String baseUri;
+	/**
+	 * Flag per l'inclusione delle note di post-produzione.
+	 */
+	private final boolean includePostProductionNote;
 
 	/**
 	 * Costruttore.
@@ -57,10 +61,12 @@ public final class AuthorProcessor {
 	 * @param progressBar La barra di progresso da aggiornare.
 	 * @param progressLabel L'etichetta di progresso da aggiornare.
 	 * @param baseUri I metadati dell'immagine.
+	 * @param includePostProductionNote Flag per avviso di post-produzione.
 	 */
 	public AuthorProcessor(final File authorFolder, final File outputFolder,
 						   final JProgressBar progressBar,
-						   final JLabel progressLabel, final String baseUri) {
+						   final JLabel progressLabel, final String baseUri,
+						   final boolean includePostProductionNote) {
 		this.authorFolder = authorFolder;
 		this.outputFolder = outputFolder;
 		increment = (int) (100 / Arrays.stream(Objects.requireNonNull(
@@ -68,6 +74,7 @@ public final class AuthorProcessor {
 		this.progressBar = progressBar;
 		this.progressLabel = progressLabel;
 		this.baseUri = baseUri;
+		this.includePostProductionNote = includePostProductionNote;
 	}
 
 	/**
@@ -159,7 +166,8 @@ public final class AuthorProcessor {
 						System.out.println("Preparazione dati Manifest...");
 						Pair<Map<String, Object>, String> manifestData =
 							new ManifestDataBuilder(docxFile.getName(),
-								rawMetadata, baseUri, imageInfos).getData();
+								rawMetadata, baseUri, imageInfos,
+								includePostProductionNote).getData();
 						System.out.println("Dati Manifest preparati.");
 
 						ObjectMapper objectMapper = new ObjectMapper();

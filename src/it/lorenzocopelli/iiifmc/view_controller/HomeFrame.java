@@ -29,6 +29,7 @@ public final class HomeFrame extends JFrame {
 	private JButton generateButton;
 	private JProgressBar progressBar;
 	private JLabel progressLabel;
+	private JCheckBox digitalProcessedCheckBox;
 
 	private File authorFolder;
 
@@ -264,7 +265,8 @@ public final class HomeFrame extends JFrame {
 		System.out.println("Avvio elaborazione metadati...");
 		// Avvia l'elaborazione delle sottocartelle relative all'autore.
 		new AuthorProcessor(authorFolder, outputFolder, progressBar,
-			progressLabel, getServerBaseURI()).executeAsync(() -> {
+			progressLabel, getServerBaseURI(),
+			digitalProcessedCheckBox.isSelected()).executeAsync(() -> {
 				Dialogs.showInformation("Elaborazione terminata.",
 					this);
 				setInitialProgress();

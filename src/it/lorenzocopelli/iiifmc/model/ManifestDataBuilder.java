@@ -26,12 +26,16 @@ public final class ManifestDataBuilder {
 	 * @param metadata Il dizionario dei metadati.
 	 * @param baseUri L'URI base del server.
 	 * @param imageInfos Le informazioni sulle immagini associate alla scheda.
+	 * @param includePostProductionNote Flag per l'inclusione della nota di
+	 * 	post-produzione.
 	 */
 	public ManifestDataBuilder(final String docxFileName,
 							   final Map<String, String> metadata,
 							   final String baseUri,
 							   final Map<String, Triple<Integer, Integer,
-								   String>> imageInfos) throws Exception {
+								   String>> imageInfos,
+							   final boolean includePostProductionNote)
+		throws Exception {
 		// Crea gli array relativi ai campi multipli.
 		System.out.println("Estrazione metadati da campi mutevoli...");
 		String[] titoli = sanitizeArray(metadata.get("Titolo")
@@ -142,6 +146,18 @@ public final class ManifestDataBuilder {
 			m.put("value", Map.of("it", List.of(entry.getValue())));
 			meta.add(m);
 		}
+
+		// Aggiunge la nota di post-produzione, se necessario.
+		if (includePostProductionNote) {
+			Map<String, Object> m = new LinkedHashMap<>();
+			m.put("label", Map.of("it", List.of("Note tecniche")));
+			m.put("value", Map.of("it", List.of("Alcuni elementi " +
+				"utilizzati durante la scansione dell'opera sono stati " +
+				"rimossi digitalmente per garantire una fruizione più chiara " +
+				"e fedele del contenuto.")));
+			meta.add(m);
+		}
+
 		data.put("metadata", meta);
 
 		// Required statement per crediti.
