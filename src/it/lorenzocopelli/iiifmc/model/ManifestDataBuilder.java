@@ -172,7 +172,7 @@ public final class ManifestDataBuilder {
 					"interventi minimi di post-produzione sullo sfondo al " +
 					"solo fine di migliorarne la leggibilità visiva. Le " +
 					"opere non sono state alterate in alcun modo." : "") +
-					(postProducedBackground && removedSupports ? "\n\n" : "") +
+					(postProducedBackground && removedSupports ? " " : "") +
 					(removedSupports ? "Alcuni supporti temporanei " +
 						"utilizzati durante la scansione delle opere sono " +
 						"stati rimossi digitalmente per garantire una " +
