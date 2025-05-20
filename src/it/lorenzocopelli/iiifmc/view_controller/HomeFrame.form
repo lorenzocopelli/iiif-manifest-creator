@@ -6,7 +6,7 @@
       <xy x="20" y="20" width="699" height="506"/>
     </constraints>
     <properties>
-      <preferredSize width="600" height="335"/>
+      <preferredSize width="600" height="365"/>
     </properties>
     <border type="none"/>
     <children>
@@ -177,14 +177,37 @@
           </component>
         </children>
       </grid>
-      <component id="63642" class="javax.swing.JCheckBox" binding="digitalProcessedCheckBox">
+      <grid id="9d990" layout-manager="GridLayoutManager" row-count="1" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+        <margin top="5" left="5" bottom="5" right="5"/>
         <constraints>
-          <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+          <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
         </constraints>
-        <properties>
-          <text value="Includi nota su manipolazione digitale" noi18n="true"/>
-        </properties>
-      </component>
+        <properties/>
+        <border type="etched" title="Post-produzione" noi18n="true"/>
+        <children>
+          <component id="63642" class="javax.swing.JCheckBox" binding="postProducedBackgroundCheckBox">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <text value="Sfondo modificato" noi18n="true"/>
+            </properties>
+          </component>
+          <hspacer id="4a1cd">
+            <constraints>
+              <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="1" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+          </hspacer>
+          <component id="ff42" class="javax.swing.JCheckBox" binding="removedSupportsCheckBox">
+            <constraints>
+              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <text value="Supporti rimossi" noi18n="true"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
     </children>
   </grid>
 </form>

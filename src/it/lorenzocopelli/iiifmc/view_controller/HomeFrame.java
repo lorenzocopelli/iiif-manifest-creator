@@ -29,7 +29,8 @@ public final class HomeFrame extends JFrame {
 	private JButton generateButton;
 	private JProgressBar progressBar;
 	private JLabel progressLabel;
-	private JCheckBox digitalProcessedCheckBox;
+	private JCheckBox postProducedBackgroundCheckBox;
+	private JCheckBox removedSupportsCheckBox;
 
 	private File authorFolder;
 
@@ -266,7 +267,8 @@ public final class HomeFrame extends JFrame {
 		// Avvia l'elaborazione delle sottocartelle relative all'autore.
 		new AuthorProcessor(authorFolder, outputFolder, progressBar,
 			progressLabel, getServerBaseURI(),
-			digitalProcessedCheckBox.isSelected()).executeAsync(() -> {
+			postProducedBackgroundCheckBox.isSelected(),
+			removedSupportsCheckBox.isSelected()).executeAsync(() -> {
 				Dialogs.showInformation("Elaborazione terminata.",
 					this);
 				setInitialProgress();

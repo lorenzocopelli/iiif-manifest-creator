@@ -50,9 +50,13 @@ public final class AuthorProcessor {
 	 */
 	private final String baseUri;
 	/**
-	 * Flag per l'inclusione delle note di post-produzione.
+	 * Flag per l'inclusione delle note di post-produzione dello sfondo.
 	 */
-	private final boolean includePostProductionNote;
+	private final boolean postProducedBackground;
+	/**
+	 * Flag per l'inclusione delle note di rimozione dei supporti temporanei.
+	 */
+	private final boolean removedSupports;
 
 	/**
 	 * Costruttore.
@@ -61,12 +65,14 @@ public final class AuthorProcessor {
 	 * @param progressBar La barra di progresso da aggiornare.
 	 * @param progressLabel L'etichetta di progresso da aggiornare.
 	 * @param baseUri I metadati dell'immagine.
-	 * @param includePostProductionNote Flag per avviso di post-produzione.
+	 * @param postProducedBackground Flag per avviso di post-produzione sfondo.
+	 * @param removedSupports Flag per avviso rimozione supporti temporanei.
 	 */
 	public AuthorProcessor(final File authorFolder, final File outputFolder,
 						   final JProgressBar progressBar,
 						   final JLabel progressLabel, final String baseUri,
-						   final boolean includePostProductionNote) {
+						   final boolean postProducedBackground,
+						   final boolean removedSupports) {
 		this.authorFolder = authorFolder;
 		this.outputFolder = outputFolder;
 		increment = (int) (100 / Arrays.stream(Objects.requireNonNull(
@@ -74,7 +80,8 @@ public final class AuthorProcessor {
 		this.progressBar = progressBar;
 		this.progressLabel = progressLabel;
 		this.baseUri = baseUri;
-		this.includePostProductionNote = includePostProductionNote;
+		this.postProducedBackground = postProducedBackground;
+		this.removedSupports = removedSupports;
 	}
 
 	/**
@@ -167,7 +174,8 @@ public final class AuthorProcessor {
 						Pair<Map<String, Object>, String> manifestData =
 							new ManifestDataBuilder(docxFile.getName(),
 								rawMetadata, baseUri, imageInfos,
-								includePostProductionNote).getData();
+								postProducedBackground, removedSupports)
+								.getData();
 						System.out.println("Dati Manifest preparati.");
 
 						ObjectMapper objectMapper = new ObjectMapper();
@@ -320,10 +328,12 @@ public final class AuthorProcessor {
 	 */
 	private void checkMetadata(final Map<String, String> metadata,
 							   final File sheet) throws Exception {
-		// Non possono mancare le chiavi fondamentali.
+		// Non possono mancare le chiavi fondamentali (campi fondamentali per la
+		// generazione dei Manifest e tutti i campi multipli).
 		List<String> requestedMetadata = Arrays.asList("Serie", "Titolo",
-			"Data", "Materiale", "Dimensioni", "Iscrizioni e timbri",
-			"Numero d'inventario", "Descrizione", "Crediti", "URL IIIF");
+			"Data", "Oggetto", "Materiale", "Dimensioni", "Iscrizioni e timbri",
+			"Provenienza", "Numero d'inventario", "Stato di conservazione",
+			"Descrizione", "Crediti", "Diritti", "URL IIIF");
 		for (final String m : requestedMetadata) {
 			if (!metadata.containsKey(m)) {
 				throw new Exception("Chiave metadato \"" + m + "\" non " +
@@ -331,10 +341,10 @@ public final class AuthorProcessor {
 			}
 		}
 
-		// Non possono mancare i dati fondamentali.
+		// Non possono mancare i dati fondamentali (campi fondamentali per la
+		// generazione dei Manifest e solo i campi multipli fondamentali).
 		requestedMetadata = Arrays.asList("Serie", "Titolo",
-			"Data", "Materiale", "Dimensioni", "Numero d'inventario",
-			"Crediti", "URL IIIF");
+			"Numero d'inventario", "Crediti", "Diritti", "URL IIIF");
 		for (final String m : requestedMetadata) {
 			if (metadata.get(m).isEmpty()) {
 				throw new Exception("Metadato \"" + m + "\" non trovato " +

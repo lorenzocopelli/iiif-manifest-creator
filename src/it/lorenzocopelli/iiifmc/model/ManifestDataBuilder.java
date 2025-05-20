@@ -26,39 +26,51 @@ public final class ManifestDataBuilder {
 	 * @param metadata Il dizionario dei metadati.
 	 * @param baseUri L'URI base del server.
 	 * @param imageInfos Le informazioni sulle immagini associate alla scheda.
-	 * @param includePostProductionNote Flag per l'inclusione della nota di
-	 * 	post-produzione.
+	 * @param postProducedBackground Flag per l'inclusione della nota di
+	 * 	post-produzione dello sfondo.
+	 * @param removedSupports Flag per l'inclusione della nota di rimozione dei
+	 * 	supporti temporanei.
 	 */
 	public ManifestDataBuilder(final String docxFileName,
 							   final Map<String, String> metadata,
 							   final String baseUri,
 							   final Map<String, Triple<Integer, Integer,
 								   String>> imageInfos,
-							   final boolean includePostProductionNote)
+							   final boolean postProducedBackground,
+							   final boolean removedSupports)
 		throws Exception {
 		// Crea gli array relativi ai campi multipli.
 		System.out.println("Estrazione metadati da campi mutevoli...");
 		String[] titoli = sanitizeArray(metadata.get("Titolo")
 			.split("\\R"));
 		String[] date = sanitizeArray(metadata.get("Data").split("\\R"));
+		String[] oggetti = sanitizeArray(metadata.get("Oggetto")
+			.split("\\R"));
 		String[] materiali = sanitizeArray(metadata.get("Materiale")
 			.split("\\R"));
 		String[] dimensioni = sanitizeArray(metadata.get("Dimensioni")
 			.split("\\R"));
 		String[] iscrizioniTimbri = sanitizeArray(metadata
 			.get("Iscrizioni e timbri").split("\\R"));
+		String[] provenienze = sanitizeArray(metadata.get("Provenienza")
+			.split("\\R"));
 		String[] numeriInventario = sanitizeArray(metadata
 			.get("Numero d'inventario").split("\\R"));
+		String[] statiConservazione = sanitizeArray(metadata
+			.get("Stato di conservazione").split("\\R"));
 		String[] descrizioniBrevi = sanitizeArray(metadata.get("Descrizione")
 			.split("\\R"));
 		String[] urlsIIIF = sanitizeArray(metadata.get("URL IIIF")
 			.split("\\R"));
 		System.out.println(Arrays.toString(titoli));
 		System.out.println(Arrays.toString(date));
+		System.out.println(Arrays.toString(oggetti));
 		System.out.println(Arrays.toString(materiali));
 		System.out.println(Arrays.toString(dimensioni));
 		System.out.println(Arrays.toString(iscrizioniTimbri));
+		System.out.println(Arrays.toString(provenienze));
 		System.out.println(Arrays.toString(numeriInventario));
+		System.out.println(Arrays.toString(statiConservazione));
 		System.out.println(Arrays.toString(descrizioniBrevi));
 		System.out.println(Arrays.toString(urlsIIIF));
 		System.out.println("Estratti dati da campi mutevoli.");
@@ -66,8 +78,9 @@ public final class ManifestDataBuilder {
 		// Verifica che i campi mutevoli contengano lo stesso numero di dati.
 		// 'URL IIIF' è escluso perché il numero di elementi deve essere uguale
 		// al numero di immagini nella cartella della serie.
-		if (Stream.of(titoli, date, materiali, dimensioni, iscrizioniTimbri,
-			numeriInventario, descrizioniBrevi)
+		if (Stream.of(titoli, date, oggetti, materiali, dimensioni,
+			iscrizioniTimbri, provenienze, numeriInventario, statiConservazione,
+			descrizioniBrevi)
 			// Controlla solo gli array non vuoti.
 			.filter(arr -> arr.length > 0)
 			.mapToInt(arr -> arr.length).distinct().count() > 1) {
@@ -131,10 +144,13 @@ public final class ManifestDataBuilder {
 			if (entry.getKey().equals("Serie") ||
 				entry.getKey().equals("Titolo") ||
 				entry.getKey().equals("Data") ||
+				entry.getKey().equals("Oggetto") ||
 				entry.getKey().equals("Materiale") ||
 				entry.getKey().equals("Dimensioni") ||
 				entry.getKey().equals("Iscrizioni e timbri") ||
+				entry.getKey().equals("Provenienza") ||
 				entry.getKey().equals("Numero d'inventario") ||
+				entry.getKey().equals("Stato di conservazione") ||
 				entry.getKey().equals("Descrizione") ||
 				entry.getKey().equals("Crediti") ||
 				entry.getKey().equals("Diritti") ||
@@ -148,13 +164,20 @@ public final class ManifestDataBuilder {
 		}
 
 		// Aggiunge la nota di post-produzione, se necessario.
-		if (includePostProductionNote) {
+		if (postProducedBackground || removedSupports) {
 			Map<String, Object> m = new LinkedHashMap<>();
 			m.put("label", Map.of("it", List.of("Note tecniche")));
-			m.put("value", Map.of("it", List.of("Alcuni elementi " +
-				"utilizzati durante la scansione dell'opera sono stati " +
-				"rimossi digitalmente per garantire una fruizione più chiara " +
-				"e fedele del contenuto.")));
+			m.put("value", Map.of("it", List.of(
+				(postProducedBackground ? "Le immagini presentano " +
+					"interventi minimi di post-produzione sullo sfondo al " +
+					"solo fine di migliorarne la leggibilità visiva. Le " +
+					"opere non sono state alterate in alcun modo." : "") +
+					(postProducedBackground && removedSupports ? "\n\n" : "") +
+					(removedSupports ? "Alcuni supporti temporanei " +
+						"utilizzati durante la scansione delle opere sono " +
+						"stati rimossi digitalmente per garantire una " +
+						"fruizione più chiara e fedele dei contenuti." : "")
+			)));
 			meta.add(m);
 		}
 
@@ -196,6 +219,11 @@ public final class ManifestDataBuilder {
 				mData.put("label", Map.of("it", List.of("Data")));
 				mData.put("value", Map.of("it", List.of(safeGet(date, i))));
 				iMeta.add(mData);
+				Map<String, Object> mOggetto = new LinkedHashMap<>();
+				mOggetto.put("label", Map.of("it", List.of("Oggetto")));
+				mOggetto.put("value", Map.of("it", List.of(safeGet(oggetti,
+					i))));
+				iMeta.add(mOggetto);
 				Map<String, Object> mMateriale = new LinkedHashMap<>();
 				mMateriale.put("label", Map.of("it", List.of(
 					"Materiale")));
@@ -214,12 +242,24 @@ public final class ManifestDataBuilder {
 				mIscrTimbri.put("value", Map.of("it", List.of(safeGet(
 					iscrizioniTimbri, i))));
 				iMeta.add(mIscrTimbri);
+				Map<String, Object> mProvenienza = new LinkedHashMap<>();
+				mProvenienza.put("label", Map.of("it", List.of(
+					"Provenienza")));
+				mProvenienza.put("value", Map.of("it", List.of(
+					safeGet(provenienze, i))));
+				iMeta.add(mProvenienza);
 				Map<String, Object> mNumInventario = new LinkedHashMap<>();
 				mNumInventario.put("label", Map.of("it", List.of(
 					"Numero d'inventario")));
 				mNumInventario.put("value", Map.of("it", List.of(safeGet(
 					numeriInventario, i))));
 				iMeta.add(mNumInventario);
+				Map<String, Object> mStatiConservazione = new LinkedHashMap<>();
+				mStatiConservazione.put("label", Map.of("it", List.of(
+					"Stato di conservazione")));
+				mStatiConservazione.put("value", Map.of("it", List.of(
+					safeGet(statiConservazione, i))));
+				iMeta.add(mStatiConservazione);
 				item.put("metadata", iMeta);
 
 				// Sommario.
