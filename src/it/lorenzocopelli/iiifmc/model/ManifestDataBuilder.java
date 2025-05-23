@@ -252,7 +252,7 @@ public final class ManifestDataBuilder {
 				mNumInventario.put("label", Map.of("it", List.of(
 					"Numero d'inventario")));
 				mNumInventario.put("value", Map.of("it", List.of(safeGet(
-					numeriInventario, i))));
+					numeriInventario, i).replace("_", "/"))));
 				iMeta.add(mNumInventario);
 				Map<String, Object> mStatiConservazione = new LinkedHashMap<>();
 				mStatiConservazione.put("label", Map.of("it", List.of(
