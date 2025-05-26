@@ -335,11 +335,14 @@ public final class ManifestDataBuilder {
 	}
 
 	/**
-	 * Rimuove le stringhe vuote da un array di stringhe, se tutte sono vuote.
+	 * Sostituisce eventuali trattini con stringhe vuote. Successivamente, se
+	 * l'array contiene solo stringhe vuote, le rimuove tutte
 	 * @param array L'array di input.
 	 * @return L'array pulito.
 	 */
-	private String[] sanitizeArray(final String[] array) {
+	private String[] sanitizeArray(String[] array) {
+		array = Arrays.stream(array).map(s -> s.equals("-") ? "" : s)
+			.toArray(String[]::new);
 		boolean allEmpty = Arrays.stream(array).allMatch(String::isEmpty);
 		if (!allEmpty) { return array; }
 		return Arrays.stream(array).filter(s -> !s.isEmpty())

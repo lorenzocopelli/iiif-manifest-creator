@@ -344,7 +344,8 @@ public final class AuthorProcessor {
 		// Non possono mancare i dati fondamentali (campi fondamentali per la
 		// generazione dei Manifest e solo i campi multipli fondamentali).
 		requestedMetadata = Arrays.asList("Serie", "Titolo",
-			"Numero d'inventario", "Crediti", "Diritti", "URL IIIF");
+			"Numero d'inventario", "Descrizione", "Crediti", "Diritti",
+			"URL IIIF");
 		for (final String m : requestedMetadata) {
 			if (metadata.get(m).isEmpty()) {
 				throw new Exception("Metadato \"" + m + "\" non trovato " +
