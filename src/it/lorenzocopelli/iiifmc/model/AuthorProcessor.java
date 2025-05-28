@@ -206,7 +206,7 @@ public final class AuthorProcessor {
 						// aggiungendo il suffisso "_1" dopo il numero
 						// d'inventario.
 						File image = findImageByName(manifestData
-							.getRight() + "_1", folders[i]);
+							.getRight() + "_1.tif", folders[i]);
 						// Genera la thumbnail.
 						BufferedImage thumbnail = ImageServices
 							.generateThumbnail(image, "/thumbnail_" +
